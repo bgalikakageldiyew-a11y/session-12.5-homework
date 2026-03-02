@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Your Books · Reading Tracker{% endblock %}
+
+{% block content %}
+<section class="layout-grid">
+  <section class="panel panel-primary">
+    <header class="panel-header">
+      <div>
+        <h1 class="panel-title">Your Library</h1>
+        <p class="panel-subtitle">
+          Track what you're reading, finished, and want to read next.
+        </p>
+      </div>
+      <form method="get" class="filter-form">
+        <label class="field-label" for="status-filter">Filter by status</label>
+        <select
+          id="status-filter"
+          name="status"
+          class="field-select"
+          onchange="this.form.submit()"
+        >
+          <option value="">All</option>
+          <option value="reading" {% if status_filter == 'reading' %}selected{% endif %}>
+            Reading
+          </option>
+          <option value="finished" {% if status_filter == 'finished' %}selected{% endif %}>
+            Finished
+          </option>
+          <option
+            value="want_to_read"
+            {% if status_filter == 'want_to_read' %}selected{% endif %}
+          >
+            Want to read
+          </option>
+        </select>
+      </form>
+    </header>
+
+    {% if books %}
+    <div class="table-wrapper">
+      <table class="data-table" aria-label="Book list">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Status</th>
+            <th>Rating</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in books %}
+          <tr data-book-id="{{ book.id }}">
+            <td>
+              <div class="cell-main">
+                <span class="cell-title">{{ book.title }}</span>
+                {% if book.review %}
+                <p class="cell-meta">
+                  {{ book.review | truncate(90, True, '…') }}
+                </p>
+                {% endif %}
+              </div>
+            </td>
+            <td>{{ book.author }}</td>
+            <td>
+              <span class="status-chip status-{{ book.status }}">
+                {% if book.status == 'reading' %}Reading{% elif book.status ==
+                'finished' %}Finished{% elif book.status == 'want_to_read'
+                %}Want to read{% endif %}
+              </span>
+            </td>
+            <td>
+              {% if book.rating %}
+              <span aria-label="{{ book.rating }} out of 5">
+                {{ "★" * book.rating }}{{ "☆" * (5 - book.rating) }}
+              </span>
+              {% else %}
+              <span class="muted">—</span>
+              {% endif %}
+            </td>
+            <td class="actions-cell">
+              <a
+                href="{{ url_for('edit_book', book_id=book.id) }}"
+                class="btn btn-ghost"
+                >Edit</a
+              >
+              <button
+                type="button"
+                class="btn btn-danger btn-delete js-delete-book"
+                data-book-id="{{ book.id }}"
+                data-delete-url="{{ url_for('api_delete_book', book_id=book.id) }}"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h2>No books yet</h2>
+      <p>
+        Start by adding the first book you're reading, finished, or planning to
+        read.
+      </p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel panel-secondary">
+    <header class="panel-header">
+      <div>
+        <h2 class="panel-title">Add a Book</h2>
+        <p class="panel-subtitle">
+          Required fields are marked with an asterisk (*).
+        </p>
+      </div>
+    </header>
+
+    <form method="post" class="form">
+      <div class="field-group">
+        <label class="field-label" for="title">Title *</label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          class="field-input"
+          maxlength="200"
+          required
+          value="{{ (form_data.title if form_data else '') | e }}"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="author">Author *</label>
+        <input
+          id="author"
+          name="author"
+          type="text"
+          class="field-input"
+          maxlength="120"
+          required
+          value="{{ (form_data.author if form_data else '') | e }}"
+        />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label" for="status">Status *</label>
+          <select
+            id="status"
+            name="status"
+            class="field-select"
+            required
+          >
+            <option value="">Select status</option>
+            <option
+              value="reading"
+              {% if form_data and form_data.status == 'reading' %}selected{% endif %}
+            >
+              Reading
+            </option>
+            <option
+              value="finished"
+              {% if form_data and form_data.status == 'finished' %}selected{% endif %}
+            >
+              Finished
+            </option>
+            <option
+              value="want_to_read"
+              {% if form_data and form_data.status == 'want_to_read' %}selected{% endif %}
+            >
+              Want to read
+            </option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="rating">Rating (1–5)</label>
+          <input
+            id="rating"
+            name="rating"
+            type="number"
+            class="field-input"
+            min="1"
+            max="5"
+            step="1"
+            value="{{ (form_data.rating if form_data else '') | e }}"
+          />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="review">Short review</label>
+        <textarea
+          id="review"
+          name="review"
+          class="field-input field-textarea"
+          rows="4"
+          maxlength="1000"
+        >{{ (form_data.review if form_data else '') | e }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Add book</button>
+      </div>
+    </form>
+  </section>
+</section>
+{% endblock %}
+

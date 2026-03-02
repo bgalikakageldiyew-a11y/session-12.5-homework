@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Stats · Reading Tracker{% endblock %}
+
+{% block content %}
+<section class="panel panel-primary">
+  <header class="panel-header">
+    <div>
+      <h1 class="panel-title">Reading statistics</h1>
+      <p class="panel-subtitle">
+        A quick overview of your reading activity.
+      </p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">Back to list</a>
+  </header>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <h2 class="stat-label">Total books</h2>
+      <p class="stat-value">{{ stats.total_books }}</p>
+    </article>
+
+    <article class="stat-card">
+      <h2 class="stat-label">Currently reading</h2>
+      <p class="stat-value">{{ stats.by_status.reading }}</p>
+    </article>
+
+    <article class="stat-card">
+      <h2 class="stat-label">Finished</h2>
+      <p class="stat-value">{{ stats.by_status.finished }}</p>
+    </article>
+
+    <article class="stat-card">
+      <h2 class="stat-label">Want to read</h2>
+      <p class="stat-value">{{ stats.by_status.want_to_read }}</p>
+    </article>
+
+    <article class="stat-card stat-wide">
+      <h2 class="stat-label">Average rating</h2>
+      <p class="stat-value">
+        {% if stats.average_rating is not none %}
+        {{ stats.average_rating }}
+        {% else %}
+        <span class="muted">No ratings yet</span>
+        {% endif %}
+      </p>
+    </article>
+  </div>
+</section>
+{% endblock %}
+

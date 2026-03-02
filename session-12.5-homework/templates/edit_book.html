@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Book · Reading Tracker{% endblock %}
+
+{% block content %}
+<section class="panel panel-primary">
+  <header class="panel-header">
+    <div>
+      <h1 class="panel-title">Edit book</h1>
+      <p class="panel-subtitle">
+        Update the details for <strong>{{ book.title }}</strong>.
+      </p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">Back to list</a>
+  </header>
+
+  <form method="post" class="form">
+    <div class="field-group">
+      <label class="field-label" for="title">Title *</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        class="field-input"
+        maxlength="200"
+        required
+        value="{{ (form_data.title if form_data else book.title) | e }}"
+      />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="author">Author *</label>
+      <input
+        id="author"
+        name="author"
+        type="text"
+        class="field-input"
+        maxlength="120"
+        required
+        value="{{ (form_data.author if form_data else book.author) | e }}"
+      />
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label" for="status">Status *</label>
+        {% set status_value = (form_data.status if form_data else book.status) %}
+        <select
+          id="status"
+          name="status"
+          class="field-select"
+          required
+        >
+          <option value="">Select status</option>
+          <option value="reading" {% if status_value == 'reading' %}selected{% endif %}>
+            Reading
+          </option>
+          <option value="finished" {% if status_value == 'finished' %}selected{% endif %}>
+            Finished
+          </option>
+          <option
+            value="want_to_read"
+            {% if status_value == 'want_to_read' %}selected{% endif %}
+          >
+            Want to read
+          </option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="rating">Rating (1–5)</label>
+        <input
+          id="rating"
+          name="rating"
+          type="number"
+          class="field-input"
+          min="1"
+          max="5"
+          step="1"
+          value="{{ (form_data.rating if form_data else (book.rating or '')) | e }}"
+        />
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="review">Short review</label>
+      <textarea
+        id="review"
+        name="review"
+        class="field-input field-textarea"
+        rows="4"
+        maxlength="1000"
+      >{{ (form_data.review if form_data else (book.review or '')) | e }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a
+        href="{{ url_for('index') }}"
+        class="btn btn-ghost"
+        >Cancel</a
+      >
+    </div>
+  </form>
+</section>
+{% endblock %}
+
